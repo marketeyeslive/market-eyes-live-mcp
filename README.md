@@ -3,7 +3,7 @@
 A free, read-only **Model Context Protocol (MCP) server** that returns Market Eyes Live's MELANY ratings for U.S.-listed stocks and ETFs (more than 11,000 tickers on its coverage list), plus a daily read of U.S. mortgage-rate conditions.
 
 ```
-https://marketeyeslive.com/mcp
+https://marketeyeslive.com/mcp?src=github
 ```
 
 Remote server, Streamable HTTP transport, stateless JSON responses. **No API key, no install, free.** Full documentation: [marketeyeslive.com/mcp-server](https://marketeyeslive.com/mcp-server).
@@ -26,12 +26,12 @@ Coverage is **U.S.-listed stocks and ETFs only**. Crypto, futures, and non-U.S. 
 
 **Claude Code**:
 ```
-claude mcp add --transport http market-eyes-live https://marketeyeslive.com/mcp
+claude mcp add --transport http market-eyes-live "https://marketeyeslive.com/mcp?src=github"
 ```
 
-**claude.ai and the Claude desktop app**: Settings, then Connectors, then add a custom connector with URL `https://marketeyeslive.com/mcp` and no authentication.
+**claude.ai and the Claude desktop app**: Settings, then Connectors, then add a custom connector with URL `https://marketeyeslive.com/mcp?src=github` and no authentication.
 
-**ChatGPT**: Plugins, then **+**, then **Add custom MCP server**, URL `https://marketeyeslive.com/mcp`, authentication none (Plus, Pro, Business, Enterprise and Edu plans; some accounts need developer mode). Menu names may vary.
+**ChatGPT**: Plugins, then **+**, then **Add custom MCP server**, URL `https://marketeyeslive.com/mcp?src=github`, authentication none (Plus, Pro, Business, Enterprise and Edu plans; some accounts need developer mode). Menu names may vary.
 
 **Gemini CLI** (this repository is a Gemini CLI extension; `gemini-extension.json` points at the endpoint over Streamable HTTP):
 ```
@@ -44,17 +44,17 @@ Set it up on a computer; once added, it also works in the phone apps of Claude a
 
 **Cursor** (`.cursor/mcp.json`):
 ```json
-{ "mcpServers": { "market-eyes-live": { "url": "https://marketeyeslive.com/mcp" } } }
+{ "mcpServers": { "market-eyes-live": { "url": "https://marketeyeslive.com/mcp?src=github" } } }
 ```
 
 **Claude Desktop config file and VS Code**:
 ```json
-{ "mcpServers": { "market-eyes-live": { "type": "http", "url": "https://marketeyeslive.com/mcp" } } }
+{ "mcpServers": { "market-eyes-live": { "type": "http", "url": "https://marketeyeslive.com/mcp?src=github" } } }
 ```
 
 **Plain HTTP** (JSON-RPC 2.0):
 ```bash
-curl -s https://marketeyeslive.com/mcp \
+curl -s "https://marketeyeslive.com/mcp?src=github" \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_stock_rating","arguments":{"symbol":"AAPL"}}}'
 ```
