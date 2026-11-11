@@ -1,6 +1,6 @@
 # Market Eyes Live MCP Server
 
-A free, read-only **Model Context Protocol (MCP) server** that returns Market Eyes Live's MELANY ratings for U.S.-listed stocks and ETFs (more than 11,000 tickers on its coverage list), plus a daily read of U.S. mortgage-rate conditions.
+A free, read-only **Model Context Protocol (MCP) server** that returns Market Eyes Live's MELANY ratings for U.S.-listed stocks and ETFs (more than 11,000 tickers on its coverage list), plus a daily read of U.S. mortgage-rate conditions. An agent can also put a rating next to the public graded record for its tier, list the names that currently carry a tier, have a rating explained in plain words, and read the record itself.
 
 ```
 https://marketeyeslive.com/mcp?src=github
@@ -14,13 +14,19 @@ A rating is a conviction tier and a 0 to 100 composite score built from eight fa
 
 | Tool | Input | Returns |
 |---|---|---|
-| `get_stock_rating` | `{ "symbol": "NVDA" }` | Conviction tier (weakest to strongest: Unfavorable, Hold, Favorable, Highest Conviction; names without mature fundamentals carry Promising, Very Promising, Rising Star, Runner! or Catalyst Watch), 0 to 100 composite, the eight factor scores (valuation, quality, momentum, earnings, sentiment, catalyst, risk-adjusted, macro fit), flagged risks, theme context, as-of date |
-| `compare_stocks` | `{ "symbols": ["NVDA", "AMD"] }` (2 to 5) | Side-by-side tiers, composites, and valuation, quality and momentum scores from the daily-refreshed set |
+| `get_stock_rating` | `{ "symbol": "NVDA" }` | Conviction tier (weakest to strongest: Unfavorable, Hold, Favorable, Highest Conviction; names without mature fundamentals carry Promising, Very Promising, Rising Star, Runner! or Catalyst Watch), 0 to 100 composite, the eight factor scores (valuation, quality, momentum, earnings, sentiment, catalyst, risk-adjusted, macro fit), flagged risks, theme context, as-of date, and the asset class (`stock`, `etf` or `reit`, which sets how the eight factors are labelled) |
+| `compare_stocks` | `{ "symbols": ["NVDA", "AMD"] }` (2 to 5) | Side-by-side tiers, composites, and valuation, quality and momentum scores from the daily-refreshed set, with each ticker's rating page |
+| `check_trade` | `{ "symbol": "NVDA", "side": "buy" }` (side optional: `buy` or `sell`) | Every `get_stock_rating` field, plus the rating's tone in one sentence and what the public graded record says about calls carrying that tier: the share that beat more than half of the other core stocks rated the same day over the following week and month, with the calls behind each figure and the 50% no skill line. The side only changes the wording. If the record cannot be read in time, the rating still comes back with a note. Research only: it never approves, rejects or places a trade |
+| `list_rated_by_tier` | `{ "tier": "Highest Conviction", "limit": 10 }` (limit 1 to 25) | The names in the daily-refreshed set whose latest rating carries that tier, strongest composite first: symbol, company, composite, as-of date and rating page. Ratings older than five days before the newest in the set are left out and counted; the list is rebuilt at most every 30 minutes |
+| `explain_rating` | `{ "symbol": "MSFT" }` | Every `get_stock_rating` field, plus what the tier word means, how to read the composite, each factor's label, what it measures and what its score reads as (strong to weak) on the label table for the asset class, and the tier's record in one sentence |
+| `get_track_record` | `{}` | The public graded record: since when, how many calls, tickers and graded outcomes, and for each published tier the share of calls that beat the same day core list at one day, one week and one month. A figure is published once it holds 20 graded outcomes across 8 tickers |
 | `get_mortgage_rate_context` | `{}` | Today's public read: 10-year Treasury yield and direction, MBS momentum, the rate environment (falling, stable or rising), and what moves mortgage rates |
 
-All three tools are read-only (`readOnlyHint: true`), declare an `outputSchema`, and return conforming `structuredContent` alongside the text. Every result carries `source` and a `disclaimer`; stock results also carry `links.rating_page` and `links.methodology`.
+All seven tools are read-only (`readOnlyHint: true`), declare an `outputSchema`, and return conforming `structuredContent` alongside the text. Every result carries `source` and a `disclaimer`; stock results also carry `links.rating_page` and `links.methodology`.
 
-Coverage is **U.S.-listed stocks and ETFs only**. Crypto, futures, and non-U.S. listings (for example `SHOP.TO` or `BTC-USD`) return a "not covered" result. Five U.S. tickers that share their symbol with a futures contract or a coin (CORN, GOLD, WTI, BTC, ETH) are not rated, and the result says so. Class shares work in either spelling (`BRK-B` or `BRK.B`). A ticker that is not on the coverage list returns a result saying so. The tier is always one of: Unfavorable, Hold, Favorable, Highest Conviction, Promising, Very Promising, Rising Star, Runner!, Catalyst Watch. ETFs and REITs use the same ladder, chosen by the tone of the fund's own label in the app, and a leveraged or inverse fund never reads above Hold.
+Coverage is **U.S.-listed stocks and ETFs only**. Crypto, futures, and non-U.S. listings (for example `SHOP.TO` or `BTC-USD`) return a "not covered" result. Five U.S. tickers that share their symbol with a futures contract or a coin (CORN, GOLD, WTI, BTC, ETH) are not rated, and the result says so. Class shares work in either spelling (`BRK-B` or `BRK.B`). A ticker that is not on the coverage list returns a result saying so. The tier is one of nine words (Unfavorable, Hold, Favorable, Highest Conviction, Promising, Very Promising, Rising Star, Runner!, Catalyst Watch), or null when no tier applies. ETFs and REITs are served on the same ladder, chosen by the tone of the fund's own label in the app, so most are not listed by `list_rated_by_tier`; a leveraged or inverse fund never reads above Hold.
+
+No tool returns trade plan values. When Market Eyes Live has a trade plan for a ticker, the rating says so (`trade_plan` on a single rating, `has_trade_plan` in a comparison). The plan, including a suggested entry zone and a model position size, is the same for every reader and not based on anyone's account, holdings or finances, and it is part of a Market Eyes Live subscription.
 
 ## Connect
 
@@ -67,7 +73,8 @@ curl -s "https://marketeyeslive.com/mcp?src=github" \
   "rating_tier": "Highest Conviction",
   "composite_score": 72,
   "scale": "0-100, higher is stronger",
-  "as_of": "2026-10-06",
+  "as_of": "2026-11-10",
+  "asset_class": "stock",
   "factors": { "valuation": 41, "quality": 88, "momentum": 72, "earnings": 66, "sentiment": 58, "catalyst": 52, "risk_adjusted": 63, "macro_fit": 60 },
   "top_risks": ["Valuation stretched vs 5-year average"],
   "source": "Market Eyes Live",
@@ -87,7 +94,7 @@ Only tool calls count; connecting, listing tools and pings are free.
 - 3,000 per hour shared by a platform that passes no user id (for example Claude).
 - 3,000 per hour shared by all callers that do not come through a platform.
 - 6,000 per hour across all callers.
-- Live scoring of a ticker outside the daily-refreshed set: 20 per hour per user or address, 100 per hour per platform, 150 per hour for callers that do not come through a platform, 300 per hour across all callers. Live scores are reused for 12 hours.
+- Live scoring of a ticker outside the daily-refreshed set: 20 per hour per user or address, 100 per hour per platform, 150 per hour for callers that do not come through a platform, 300 per hour across all callers. This applies to `get_stock_rating`, `check_trade` and `explain_rating` alike. Live scores are reused for 12 hours.
 
 A limit hit returns an error result that names the limit and when it resets. For higher volume, email team@marketeyeslive.com. Terms: [marketeyeslive.com/api-terms](https://marketeyeslive.com/api-terms).
 

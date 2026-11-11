@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.marketeyeslive/market-eyes-live",
   "title": "Market Eyes Live - stock ratings and mortgage-rate context",
-  "description": "Free stock-rating MCP: tier, 0-100 score, 8 factors, 11,000+ US tickers, plus mortgage rates.",
-  "version": "1.4.1",
+  "description": "Free stock-rating MCP: tier, 0-100 score, 8 factors, graded record, 11,000+ US tickers, mortgages.",
+  "version": "1.5.0",
   "websiteUrl": "https://marketeyeslive.com/mcp-server",
   "repository": {
     "url": "https://github.com/marketeyeslive/market-eyes-live-mcp",
