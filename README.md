@@ -6,7 +6,7 @@ A free, read-only **Model Context Protocol (MCP) server** that returns Market Ey
 https://marketeyeslive.com/mcp?src=github
 ```
 
-Remote server, Streamable HTTP transport, stateless JSON responses. **No API key, no install, free.** Full documentation: [marketeyeslive.com/mcp-server](https://marketeyeslive.com/mcp-server).
+Remote server, Streamable HTTP transport, stateless JSON responses. **No API key, no install, free: sign in once with a free Market Eyes Live account, from inside your AI app.** Full documentation: [marketeyeslive.com/mcp-server](https://marketeyeslive.com/mcp-server).
 
 A rating is a conviction tier and a 0 to 100 composite score built from eight factor scores. Published ratings are recorded and graded daily against later market moves; the method and the record are public ([methodology](https://marketeyeslive.com/how-melany-is-tested.html), [raw feed](https://marketeyeslive.com/api/validation-status)).
 
@@ -35,9 +35,9 @@ No tool returns trade plan values. When Market Eyes Live has a trade plan for a 
 claude mcp add --transport http market-eyes-live "https://marketeyeslive.com/mcp?src=github"
 ```
 
-**claude.ai and the Claude desktop app**: Settings, then Connectors, then add a custom connector with URL `https://marketeyeslive.com/mcp?src=github` and no authentication.
+**claude.ai and the Claude desktop app**: Settings, then Connectors, then add a custom connector with URL `https://marketeyeslive.com/mcp?src=github`, leave the client ID and secret empty, then press Connect and sign in with your Market Eyes Live account.
 
-**ChatGPT**: Plugins, then **+**, then **Add custom MCP server**, URL `https://marketeyeslive.com/mcp?src=github`, authentication none (Plus, Pro, Business, Enterprise and Edu plans; some accounts need developer mode). Menu names may vary.
+**ChatGPT**: Plugins, then **+**, then **Add custom MCP server**, URL `https://marketeyeslive.com/mcp?src=github`, authentication OAuth with the client ID and secret empty, then sign in with your Market Eyes Live account (Plus, Pro, Business, Enterprise and Edu plans; some accounts need developer mode). Menu names may vary.
 
 **Gemini CLI** (this repository is a Gemini CLI extension; `gemini-extension.json` points at the endpoint over Streamable HTTP):
 ```
@@ -53,10 +53,16 @@ Set it up on a computer; once added, it also works in the phone apps of Claude a
 { "mcpServers": { "market-eyes-live": { "url": "https://marketeyeslive.com/mcp?src=github" } } }
 ```
 
-**Claude Desktop config file and VS Code**:
+**VS Code** (`.vscode/mcp.json`):
 ```json
-{ "mcpServers": { "market-eyes-live": { "type": "http", "url": "https://marketeyeslive.com/mcp?src=github" } } }
+{ "servers": { "market-eyes-live": { "type": "http", "url": "https://marketeyeslive.com/mcp?src=github" } } }
 ```
+
+Claude Desktop adds remote servers under Settings, then Connectors (as for claude.ai above), not in its config file.
+
+### Signing in
+
+Connecting and listing the tools needs no sign in. The first time the AI uses a tool, your app shows a **Connect** or **Sign in** button: sign in with a free Market Eyes Live account (Apple, Google or email), press **Allow**, and the question goes through. The app gets ratings, scores, the graded record and mortgage-rate context only; it cannot see your watchlist, portfolio or payment details, place trades, or change your account. Until December 21, 2026 the tools also answer without signing in. Details: [marketeyeslive.com/mcp-server#sign-in](https://marketeyeslive.com/mcp-server#sign-in).
 
 **Plain HTTP** (JSON-RPC 2.0):
 ```bash
