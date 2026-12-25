@@ -29,7 +29,7 @@ All ten tools are read-only (`readOnlyHint: true`), declare an `outputSchema`, a
 
 Coverage is **U.S.-listed stocks and ETFs only**. Crypto, futures, and non-U.S. listings (for example `SHOP.TO` or `BTC-USD`) return a "not covered" result. Five U.S. tickers that share their symbol with a futures contract or a coin (CORN, GOLD, WTI, BTC, ETH) are not rated, and the result says so. Class shares work in either spelling (`BRK-B` or `BRK.B`). A ticker that is not on the coverage list returns a result saying so. The tier is one of nine words (Unfavorable, Hold, Favorable, Highest Conviction, Promising, Very Promising, Rising Star, Runner!, Catalyst Watch), or null when no tier applies. ETFs and REITs are served on the same ladder, chosen by the tone of the fund's own label in the app, so most are not listed by `list_rated_by_tier`; a leveraged or inverse fund never reads above Hold.
 
-No tool returns trade plan values. When Market Eyes Live has a trade plan for a ticker, the rating says so (`trade_plan` on a single rating, `has_trade_plan` in a comparison). The plan, including a suggested entry zone and a model position size, is the same for every reader and not based on anyone's account, holdings or finances, and it is part of a Market Eyes Live subscription.
+Every signed in caller gets the rating. When Market Eyes Live has a trade plan for a ticker, the rating says so (`trade_plan` on a single rating, `has_trade_plan` in a comparison). A caller signed in with a paid Market Eyes Live account also gets the plan itself (`member_trade_plan`: the suggested entry, a staged entry where the plan has one, and the model position size), the same plan every member sees and not based on anyone's account, holdings or finances, and, from `get_stock_rating`, company figures from the SEC filings (`member_numbers`: about a dozen by default, every figure with `detail: "all"`, the income statement, balance sheet and cash flow statement with `detail: "statements"`). ETFs and REITs also carry `fund_label`, the label the app shows the fund.
 
 ## Connect
 
@@ -65,12 +65,13 @@ Claude Desktop adds remote servers under Settings, then Connectors (as for claud
 
 ### Signing in
 
-Connecting and listing the tools needs no sign in. The first time the AI uses a tool, your app shows a **Connect** or **Sign in** button: sign in with a free Market Eyes Live account (Apple, Google or email), press **Allow**, and the question goes through. The app gets ratings, scores, the graded record and mortgage-rate context only; it cannot see your watchlist, portfolio or payment details, place trades, or change your account. Until December 21, 2026 the tools also answer without signing in. Details: [marketeyeslive.com/mcp-server#sign-in](https://marketeyeslive.com/mcp-server#sign-in).
+Connecting and listing the tools needs no sign in. The first time the AI uses a tool, your app shows a **Connect** or **Sign in** button: sign in with a free Market Eyes Live account (Apple, Google or email), press **Allow**, and the question goes through. The app gets ratings, scores, the graded record and mortgage-rate context, and for a paid account also the trade plan and company figures described above; it cannot see your watchlist, portfolio or payment details, place trades, or change your account. Since December 21, 2026 the tools answer only after this sign in. Details: [marketeyeslive.com/mcp-server#sign-in](https://marketeyeslive.com/mcp-server#sign-in).
 
-**Plain HTTP** (JSON-RPC 2.0; without a sign in this answers until December 21, 2026, after that a tool call needs `Authorization: Bearer <token>` from the sign in above):
+**Plain HTTP** (JSON-RPC 2.0; a tool call needs the access token from the sign in above, and without one it answers 401 with a sign in message):
 ```bash
 curl -s "https://marketeyeslive.com/mcp?src=github" \
   -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer <token>' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_stock_rating","arguments":{"symbol":"AAPL"}}}'
 ```
 

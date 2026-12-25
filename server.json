@@ -3,7 +3,7 @@
   "name": "io.github.marketeyeslive/market-eyes-live",
   "title": "Market Eyes Live - stock ratings and mortgage-rate context",
   "description": "Free stock-rating MCP: tier, 0-100 score, 8 factors, graded record, 11,000+ US tickers, mortgages.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "websiteUrl": "https://marketeyeslive.com/mcp-server",
   "repository": {
     "url": "https://github.com/marketeyeslive/market-eyes-live-mcp",

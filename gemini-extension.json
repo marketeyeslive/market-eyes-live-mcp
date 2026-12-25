@@ -1,6 +1,6 @@
 {
   "name": "market-eyes-live",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "mcpServers": {
     "market-eyes-live": {
       "httpUrl": "https://marketeyeslive.com/mcp?src=gemini"
